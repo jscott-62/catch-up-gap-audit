@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Catch-Up Gap Audit | Freedom Life 3.0</title>
+<meta name="description" content="See what your current rate of return actually buys you, and what reallocating a slice of your assets could mean over your remaining years.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0A0F1A !important;}
+:root{
+  --bg:#0A0F1A;
+  --panel:#131A2A;
+  --panel2:#1B2438;
+  --gold:#F5B547;
+  --gold-bright:#FFC861;
+  --gold-dim:rgba(245,181,71,0.12);
+  --gold-border:rgba(245,181,71,0.32);
+  --slate:#94A3B8;
+  --slate-2:#64748B;
+  --white:#FFFFFF;
+  --crimson:#E53935;
+  --teal:#5EEAD4;
+  --border:rgba(255,255,255,0.08);
+}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.015) 0px,rgba(255,255,255,0.015) 1px,transparent 1px,transparent 8px);pointer-events:none;z-index:0;}
+.wrap{max-width:840px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1;background:var(--bg);}
+
+/* BRAND BAR */
+.brand{padding:28px 0 0;display:flex;align-items:center;gap:10px;}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--gold) 0%,var(--gold-bright) 100%);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;color:#0A0F1A;font-size:18px;}
+.brand-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.08em;color:var(--white);}
+.brand-name span{color:var(--gold);}
+
+/* HERO */
+.hero{padding:48px 0 40px;animation:fadeUp 0.6s ease both;}
+.event-label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:0.15em;color:var(--gold);text-transform:uppercase;margin-bottom:20px;border:1px solid var(--gold-border);padding:5px 12px;border-radius:4px;}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,7vw,58px);line-height:1.0;color:var(--white);margin-bottom:20px;}
+.hero h1 .accent{color:var(--gold);}
+.hero p.sub{font-size:clamp(15px,2.5vw,18px);color:var(--slate);max-width:640px;margin-bottom:20px;}
+.hero p.context{font-size:15px;color:rgba(255,255,255,0.78);max-width:640px;line-height:1.7;}
+
+/* INPUT CARD (single) */
+.input-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:14px;animation:fadeUp 0.5s ease both;transition:border-color 0.2s;}
+.input-card:hover{border-color:rgba(245,181,71,0.25);}
+.card-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;}
+.badge{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);min-width:36px;line-height:1;}
+.card-label{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.03em;color:var(--white);}
+.card-desc{font-size:13px;color:var(--slate);margin-top:3px;line-height:1.55;}
+.card-input-row{display:flex;align-items:center;gap:12px;}
+.dollar-input{background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:20px;font-weight:500;padding:14px 18px;width:100%;outline:none;transition:border-color 0.2s;}
+.dollar-input:focus{border-color:var(--gold);}
+.dollar-input::placeholder{color:rgba(255,255,255,0.2);}
+
+/* SLIDERS: 4-up on wide, 2x2 on medium, 1-col on narrow */
+.sliders-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:32px;}
+@media(max-width:900px){.sliders-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:520px){.sliders-grid{grid-template-columns:1fr;}}
+.slider-block{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.slider-label{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--slate);margin-bottom:10px;line-height:1.35;}
+.slider-value{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--white);margin-bottom:10px;}
+.slider-value .unit{font-size:14px;color:var(--slate);margin-left:4px;letter-spacing:0;}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;}
+.slider-hint{font-size:11.5px;color:var(--slate);margin-top:8px;line-height:1.5;}
+
+/* SPLIT PREVIEW (under sliders) */
+.split-preview{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.split-preview .lbl{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--slate);}
+.split-preview .vals{font-family:'DM Sans',sans-serif;font-size:14px;color:rgba(255,255,255,0.85);}
+.split-preview .vals strong{color:var(--gold);font-weight:600;}
+.split-preview .vals em{color:var(--slate);font-style:normal;}
+
+/* CTA BUTTON */
+.cta-btn{display:block;width:100%;background:linear-gradient(135deg,var(--gold) 0%,var(--gold-bright) 100%);color:#0A0F1A;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.05em;padding:18px;border-radius:10px;border:none;cursor:pointer;transition:opacity 0.2s,transform 0.1s;margin-bottom:40px;}
+.cta-btn:hover{opacity:0.92;}
+.cta-btn:active{transform:scale(0.99);}
+
+/* REVEAL */
+#reveal{display:none;}
+#reveal.visible{display:block;animation:fadeUp 0.5s ease both;}
+
+/* TRAJECTORY CARDS */
+.traj-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+@media(max-width:520px){.traj-row{grid-template-columns:1fr;}}
+.traj-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.traj-card.muted{border-color:rgba(148,163,184,0.28);}
+.traj-card.active{border-color:var(--gold-border);}
+.traj-badge{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;}
+.traj-card.muted .traj-badge{color:var(--slate);}
+.traj-card.active .traj-badge{color:var(--gold);}
+.traj-title{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--white);margin-bottom:6px;}
+.traj-sub{font-size:13px;color:var(--slate);margin-bottom:16px;line-height:1.4;}
+.traj-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(34px,5vw,44px);line-height:1;}
+.traj-card.muted .traj-num{color:var(--slate);}
+.traj-card.active .traj-num{color:var(--gold);}
+.traj-years{font-size:12px;color:var(--slate);margin-top:6px;}
+
+/* GAP */
+.gap-block{text-align:center;padding:36px 24px;background:var(--panel);border:1px solid var(--gold-border);border-radius:12px;margin-bottom:28px;}
+.gap-label{font-size:11px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--slate);margin-bottom:8px;}
+.gap-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,10vw,80px);color:var(--gold);line-height:1;margin-bottom:10px;}
+.gap-sub{font-size:15px;color:rgba(255,255,255,0.82);}
+.gap-monthly{font-size:13px;color:var(--slate);margin-top:8px;}
+
+/* CHART */
+.chart-wrap{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:28px;}
+.chart-title{font-size:13px;color:var(--slate);margin-bottom:16px;}
+.chart-legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--slate);}
+.legend-dot{width:10px;height:10px;border-radius:2px;}
+
+/* SUMMARY */
+.summary-wrap{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:28px;}
+.summary-title{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--white);margin-bottom:18px;}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:520px){.summary-grid{grid-template-columns:1fr;}}
+.summary-item{padding:14px 16px;background:var(--panel2);border-radius:8px;border-left:3px solid var(--gold);}
+.summary-item .lbl{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--slate);margin-bottom:4px;}
+.summary-item .val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--white);}
+.summary-item .val .accent{color:var(--gold);}
+
+/* CONTEXT */
+.context-block{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:28px;}
+.context-block h2{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--white);margin-bottom:18px;}
+.context-block p{font-size:15px;color:rgba(255,255,255,0.8);line-height:1.75;margin-bottom:14px;}
+.context-block p:last-child{margin-bottom:0;}
+.context-block p.highlight{color:rgba(255,255,255,0.95);font-style:italic;}
+
+/* WEBINAR */
+.webinar-block{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:28px;}
+.section-eyebrow{font-size:11px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.webinar-block h2{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--white);margin-bottom:24px;line-height:1.2;}
+.three-cols{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:20px;}
+.col-card{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:22px 24px;}
+.col-card-eyebrow{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.col-card h3{font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;color:var(--white);margin-bottom:10px;line-height:1.45;}
+.col-card p{font-size:14px;color:var(--slate);line-height:1.65;}
+.cal-reminder{text-align:center;font-size:13px;color:var(--slate);padding-top:6px;}
+.cal-reminder a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+
+/* CASE STUDIES */
+.cases-block{margin-bottom:28px;}
+.cases-block h2{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--white);margin-bottom:16px;}
+.case-card{background:var(--panel);border-left:3px solid var(--gold-border);border-radius:0 10px 10px 0;padding:18px 20px;margin-bottom:12px;}
+.case-name{font-size:12px;font-weight:600;color:var(--slate);margin-bottom:6px;}
+.case-body{font-size:14px;color:rgba(255,255,255,0.78);margin-bottom:10px;line-height:1.5;}
+.case-result{display:inline-block;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;background:var(--gold-dim);color:var(--gold);padding:3px 10px;border-radius:4px;}
+
+/* DISCLAIMER */
+.disclaimer{font-size:11px;color:var(--slate-2);line-height:1.6;padding:18px 22px;background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;}
+.disclaimer strong{color:var(--slate);}
+
+/* FOOTER */
+.footer{text-align:center;padding-top:14px;font-size:12px;color:var(--slate-2);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- BRAND -->
+  <div class="brand">
+    <div class="brand-mark">F</div>
+    <div class="brand-name">FREEDOM LIFE <span>3.0</span></div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="event-label">The Catch-Up Gap Audit. Pre-Training Tool.</div>
+    <h1>Is Your Retirement Money Actually <span class="accent">Catching You Up?</span></h1>
+    <p class="sub">If you're 45 to 65 and behind on retirement, the rate of return on your investable assets is the single most important number in your life. Most people don't actually know theirs. And almost no one runs the math on what it actually buys them.</p>
+    <p class="context">Before you join J. Scott live for the next Freedom Life 3.0 training, take 60 seconds to run this. You only need four numbers: what you have, how long you have, what it's currently earning, and how much of it you'd consider moving. Slide the numbers around. Watch what happens.</p>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="input-card">
+    <div class="card-header">
+      <div class="badge">01</div>
+      <div>
+        <div class="card-label">Your Investable Assets</div>
+        <div class="card-desc">Add up everything you could actually move or reallocate: current 401(k), Individual Retirement Account (IRA), old employer accounts, brokerage, cash beyond your emergency fund. Don't include your home. Ballpark is fine.</div>
+      </div>
+    </div>
+    <div class="card-input-row">
+      <input type="number" class="dollar-input" id="assets" placeholder="e.g. 350000" min="0" oninput="updateSplit()">
+    </div>
+  </div>
+
+  <!-- 4 SLIDERS -->
+  <div class="sliders-grid">
+    <div class="slider-block">
+      <div class="slider-label">Years Until Retirement</div>
+      <div class="slider-value"><span id="yearsVal">15</span><span class="unit">years</span></div>
+      <input type="range" id="yearsSlider" min="5" max="25" step="1" value="15" oninput="document.getElementById('yearsVal').textContent=this.value">
+      <div class="slider-hint">Most FL3 members work with 10 to 20 years. Adjust to your timeline.</div>
+    </div>
+    <div class="slider-block">
+      <div class="slider-label">Your Current Rate Of Return</div>
+      <div class="slider-value"><span id="currentRateVal">7</span><span class="unit">%</span></div>
+      <input type="range" id="currentRateSlider" min="2" max="12" step="0.5" value="7" oninput="document.getElementById('currentRateVal').textContent=this.value;updateSplit()">
+      <div class="slider-hint">What your money is honestly earning today. Traditional 60/40 portfolios have averaged 5% to 7% net of fees. Be honest, not aspirational.</div>
+    </div>
+    <div class="slider-block">
+      <div class="slider-label">% Reallocated To Catch-Up Assets</div>
+      <div class="slider-value"><span id="reallocVal">20</span><span class="unit">%</span></div>
+      <input type="range" id="reallocSlider" min="0" max="100" step="5" value="20" oninput="document.getElementById('reallocVal').textContent=this.value;updateSplit()">
+      <div class="slider-hint">How much of your assets you'd move into the higher-return slice. The rest stays at your current rate.</div>
+    </div>
+    <div class="slider-block">
+      <div class="slider-label">Catch-Up Rate Of Return</div>
+      <div class="slider-value"><span id="catchupRateVal">20</span><span class="unit">%</span></div>
+      <input type="range" id="catchupRateSlider" min="8" max="25" step="1" value="20" oninput="document.getElementById('catchupRateVal').textContent=this.value;updateSplit()">
+      <div class="slider-hint">Scenario rate for select asymmetric asset categories (including digital assets) over multi-year periods. Educational illustration only.</div>
+    </div>
+  </div>
+
+  <!-- LIVE SPLIT PREVIEW -->
+  <div class="split-preview">
+    <div class="lbl">Your Allocation</div>
+    <div class="vals" id="splitPreview"><em>Enter your assets above to see the split</em></div>
+  </div>
+
+  <!-- CTA -->
+  <button class="cta-btn" onclick="runAudit()">Run My Audit →</button>
+
+  <!-- REVEAL -->
+  <div id="reveal">
+
+    <!-- TRAJECTORIES -->
+    <div class="traj-row">
+      <div class="traj-card muted">
+        <div class="traj-badge">Current Trajectory</div>
+        <div class="traj-title">If You Stay The Course</div>
+        <div class="traj-sub">100% of your money continuing to earn your current rate of return.</div>
+        <div class="traj-num" id="currentVal">—</div>
+        <div class="traj-years" id="currentYears">in 15 years</div>
+      </div>
+      <div class="traj-card active">
+        <div class="traj-badge">Activated Trajectory</div>
+        <div class="traj-title" id="activatedTitle">With A 20% Reallocation</div>
+        <div class="traj-sub" id="activatedSub">20% of your money moved to catch-up assets. 80% stays at your current rate.</div>
+        <div class="traj-num" id="activatedVal">—</div>
+        <div class="traj-years" id="activatedYears">in 15 years</div>
+      </div>
+    </div>
+
+    <!-- GAP -->
+    <div class="gap-block">
+      <div class="gap-label">The Catch-Up Gap</div>
+      <div class="gap-num" id="gapNum">$0</div>
+      <div class="gap-sub">This is the difference between the plan you're running today and the allocation you just modeled.</div>
+      <div class="gap-monthly" id="gapMonthly"></div>
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-wrap">
+      <div class="chart-title">Wealth trajectory. Same starting capital, different allocation.</div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#94A3B8;"></div> Current</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F5B547;"></div> Activated</div>
+      </div>
+      <div style="position:relative;height:260px;">
+        <canvas id="auditChart" role="img" aria-label="Line chart showing wealth trajectory over time for current vs activated allocation"></canvas>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary-wrap">
+      <div class="summary-title">Your Numbers At A Glance</div>
+      <div class="summary-grid">
+        <div class="summary-item"><div class="lbl">Starting Investable Assets</div><div class="val" id="sumAssets">—</div></div>
+        <div class="summary-item"><div class="lbl">Years Until Retirement</div><div class="val" id="sumYears">—</div></div>
+        <div class="summary-item"><div class="lbl">Current Rate Of Return</div><div class="val" id="sumCurrent">—</div></div>
+        <div class="summary-item"><div class="lbl">Reallocated To Catch-Up</div><div class="val"><span class="accent" id="sumRealloc">—</span></div></div>
+        <div class="summary-item"><div class="lbl">Catch-Up Rate Of Return</div><div class="val"><span class="accent" id="sumCatchup">—</span></div></div>
+        <div class="summary-item"><div class="lbl">Blended Effective Rate</div><div class="val"><span class="accent" id="sumBlended">—</span></div></div>
+      </div>
+    </div>
+
+    <!-- CONTEXT -->
+    <div class="context-block">
+      <h2>Why This Number Should Wake You Up</h2>
+      <p>That gap didn't show up because you picked the wrong stocks, missed a hot trade, or didn't save enough. It showed up because of one thing: the rate of return on the money you already own.</p>
+      <p>This is the math nobody runs for you. Your advisor talks about contributions, asset allocation, target-date funds. But the only number that actually determines whether you catch up or run out of time is the rate at which your existing pile compounds. You just saw what a shift in that rate does over your specific years and your specific dollars.</p>
+      <p class="highlight">On the next live training, J. Scott walks you through what to actually do with this number. Educationally. Step by step. With the math at your scale.</p>
+    </div>
+
+    <!-- WEBINAR -->
+    <div class="webinar-block">
+      <div class="section-eyebrow">What's Coming On The Next Training</div>
+      <h2>You now know the size of the gap.<br>The training shows you the system.</h2>
+      <div class="three-cols">
+        <div class="col-card">
+          <div class="col-card-eyebrow">The catch-up math nobody runs for you</div>
+          <h3>You'll see why the standard "max your 401(k), work longer, hope for 10%" formula doesn't add up for people 45 to 65.</h3>
+          <p>J. Scott walks the actual math live. The same math your advisor probably won't run, because the answer makes you ask uncomfortable questions about the last 20 years. You leave knowing exactly what kind of return your remaining years actually require, and why that changes everything.</p>
+        </div>
+        <div class="col-card">
+          <div class="col-card-eyebrow">The asymmetric allocation, explained simply</div>
+          <h3>You'll see what a small slice in network-effect assets does to your trajectory.</h3>
+          <p>This is not "go all in on Bitcoin." It is not "sell your 401(k) tomorrow." The Freedom Life 3.0 framework uses a small, deliberate allocation to asymmetric assets (including digital assets) to do the heavy lifting. The rest of your money stays where it is. J. Scott shows you the percentages, the asset categories, and the math at your specific scale.</p>
+        </div>
+        <div class="col-card">
+          <div class="col-card-eyebrow">How to use what you already own</div>
+          <h3>You'll learn why the wealthy borrow against their assets instead of selling them, and what that means for someone behind on retirement.</h3>
+          <p>Half of Fortune 500 chief executives never sell their stock. They borrow against it. J. Scott shows you why this idea matters more when you're 50-something than when you're 30-something, how the math works at your scale, and the one move most catch-up savers never make.</p>
+        </div>
+      </div>
+      <div class="cal-reminder">📅 Next live training spots fill up fast. <a href="#" onclick="return false;">Save your seat and add it to your calendar.</a></div>
+    </div>
+
+    <!-- CASE STUDIES -->
+    <div class="cases-block">
+      <h2>What Members Said After Running This</h2>
+      <div class="case-card">
+        <div class="case-name">Linda R., 57. Teacher, two years from retirement.</div>
+        <div class="case-body">"I'd been told my whole career to 'just keep contributing to the 403(b)' (a retirement plan for public-sector workers). Seeing my actual rate of return on the screen, against my actual years left, was the conversation my husband and I should have had 10 years ago. At least we're having it now."</div>
+        <div class="case-result">First honest conversation in 10 years</div>
+      </div>
+      <div class="case-card">
+        <div class="case-name">Mike T., 52. Sales, two kids in college.</div>
+        <div class="case-body">"I figured I was 'fine' because I had $400K in a 401(k). The audit showed me what 'fine' actually buys me at 67 at my current rate. It was not what I assumed. I'm finally treating my money like a system instead of a savings account."</div>
+        <div class="case-result">Stopped confusing balance with plan</div>
+      </div>
+      <div class="case-card">
+        <div class="case-name">Dana K., 49. Self-employed.</div>
+        <div class="case-body">"The slider that surprised me was the years one. I'd been telling myself I had '30 years' to figure this out. Sliding it to 15 made me realize this is not a hypothetical. It's right now."</div>
+        <div class="case-result">Re-set her actual timeline</div>
+      </div>
+      <div class="case-card">
+        <div class="case-name">Robert P., 61.</div>
+        <div class="case-body">"I genuinely didn't know what rate of return I was getting. I assumed 'the stock market average.' When I actually looked, it was closer to 4.5% after fees. Running it through this tool was the punch in the gut I needed."</div>
+        <div class="case-result">Found the real number</div>
+      </div>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      <strong>Important:</strong> Freedom Life 3.0 is a financial education publisher, not a registered investment adviser. The Catch-Up Gap Audit is an educational illustration designed to help you visualize how different rates of return compound over time. It is not investment advice, a recommendation to buy or sell any specific asset, or a forecast of future returns. The "Catch-Up Rate Of Return" slider reflects historical outcomes for select asymmetric asset categories (including digital assets) over multi-year periods. Past performance does not guarantee future results. Concentrated allocations to volatile assets carry significant additional risks, including sequence-of-returns risk near retirement and total loss of principal. Always consult a licensed adviser, tax professional, and your own judgment before making allocation decisions.
+    </div>
+
+    <div class="footer">© Freedom Life 3.0. Educational content for adults 45 to 65 who are catching up.</div>
+
+  </div><!-- /reveal -->
+</div><!-- /wrap -->
+
+<script>
+function val(id){ return parseFloat(document.getElementById(id).value)||0; }
+function fmt(n){
+  if(n>=1e9) return '$'+(n/1e9).toFixed(2)+'B';
+  if(n>=1e6) return '$'+(n/1e6).toFixed(2)+'M';
+  if(n>=1e3) return '$'+(n/1e3).toFixed(0)+'K';
+  return '$'+Math.round(n).toLocaleString();
+}
+function fmtFull(n){ return '$'+Math.round(n).toLocaleString(); }
+
+function updateSplit(){
+  const total = val('assets');
+  const reallocPct = parseFloat(document.getElementById('reallocSlider').value)/100;
+  const currentRate = parseFloat(document.getElementById('currentRateSlider').value);
+  const catchupRate = parseFloat(document.getElementById('catchupRateSlider').value);
+  const target = document.getElementById('splitPreview');
+  if(total<=0){
+    target.innerHTML = '<em>Enter your assets above to see the split</em>';
+    return;
+  }
+  const movedAmt = total*reallocPct;
+  const stayedAmt = total-movedAmt;
+  target.innerHTML =
+    '<strong>'+fmtFull(movedAmt)+'</strong> at <strong>'+catchupRate+'%</strong> '+
+    '<em>+</em> '+fmtFull(stayedAmt)+' at '+currentRate+'%';
+}
+
+function animateCount(el, target, useShort, duration){
+  const start = performance.now();
+  function step(now){
+    const p = Math.min((now-start)/duration,1);
+    const ease = 1-Math.pow(1-p,3);
+    const cur = Math.round(ease*target);
+    el.textContent = useShort ? fmt(cur) : fmtFull(cur);
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = useShort ? fmt(target) : fmtFull(target);
+  }
+  requestAnimationFrame(step);
+}
+
+let auditChartInst = null;
+
+function runAudit(){
+  const total = val('assets');
+  const years = parseInt(document.getElementById('yearsSlider').value);
+  const currentRate = parseFloat(document.getElementById('currentRateSlider').value)/100;
+  const catchupRate = parseFloat(document.getElementById('catchupRateSlider').value)/100;
+  const reallocPct = parseFloat(document.getElementById('reallocSlider').value)/100;
+
+  const currentTraj = total * Math.pow(1+currentRate, years);
+  const activatedSlice = (total*reallocPct) * Math.pow(1+catchupRate, years);
+  const idleSlice = (total*(1-reallocPct)) * Math.pow(1+currentRate, years);
+  const activatedTraj = activatedSlice + idleSlice;
+  const gap = activatedTraj - currentTraj;
+  const monthlyGap = gap / (years*12);
+  // blended effective annual rate
+  const blendedRate = years>0 && total>0
+    ? (Math.pow(activatedTraj/total, 1/years) - 1) * 100
+    : 0;
+
+  const reveal = document.getElementById('reveal');
+  reveal.style.display = 'block';
+  reveal.classList.add('visible');
+  setTimeout(()=>reveal.scrollIntoView({behavior:'smooth',block:'start'}),100);
+
+  // dynamic titles
+  document.getElementById('activatedTitle').textContent =
+    'With A '+Math.round(reallocPct*100)+'% Reallocation';
+  document.getElementById('activatedSub').textContent =
+    Math.round(reallocPct*100)+'% of your money moved to catch-up assets at '+
+    (catchupRate*100).toFixed(0)+'%. '+
+    Math.round((1-reallocPct)*100)+'% stays at '+
+    (currentRate*100).toFixed(1)+'%.';
+
+  document.getElementById('currentYears').textContent = 'in '+years+' years';
+  document.getElementById('activatedYears').textContent = 'in '+years+' years';
+  animateCount(document.getElementById('currentVal'), currentTraj, true, 1200);
+  animateCount(document.getElementById('activatedVal'), activatedTraj, true, 1400);
+
+  animateCount(document.getElementById('gapNum'), gap, true, 1800);
+  document.getElementById('gapMonthly').textContent =
+    'That gap is the equivalent of leaving roughly '+fmtFull(monthlyGap)+' on the table every single month between now and retirement.';
+
+  document.getElementById('sumAssets').textContent = fmtFull(total);
+  document.getElementById('sumYears').textContent = years + ' years';
+  document.getElementById('sumCurrent').textContent = (currentRate*100).toFixed(1)+'%';
+  document.getElementById('sumRealloc').textContent = Math.round(reallocPct*100)+'%';
+  document.getElementById('sumCatchup').textContent = (catchupRate*100).toFixed(1)+'%';
+  document.getElementById('sumBlended').textContent = blendedRate.toFixed(2)+'%';
+
+  const labels = [];
+  const currentData = [];
+  const activatedData = [];
+  const step = Math.max(1, Math.round(years/6));
+  for(let y=0; y<=years; y+=step){
+    labels.push('Yr '+y);
+    currentData.push(Math.round(total * Math.pow(1+currentRate, y)));
+    const aS = (total*reallocPct)*Math.pow(1+catchupRate,y);
+    const iS = (total*(1-reallocPct))*Math.pow(1+currentRate,y);
+    activatedData.push(Math.round(aS+iS));
+  }
+  if(labels[labels.length-1] !== 'Yr '+years){
+    labels.push('Yr '+years);
+    currentData.push(Math.round(currentTraj));
+    activatedData.push(Math.round(activatedTraj));
+  }
+
+  if(auditChartInst) auditChartInst.destroy();
+  auditChartInst = new Chart(document.getElementById('auditChart'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Current',data:currentData,borderColor:'#94A3B8',backgroundColor:'rgba(148,163,184,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#94A3B8',tension:0.35},
+        {label:'Activated',data:activatedData,borderColor:'#F5B547',backgroundColor:'rgba(245,181,71,0.10)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#F5B547',tension:0.35}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:1000},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'  '+fmtFull(ctx.raw)}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{color:'#94A3B8',font:{size:12}}},
+        y:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{color:'#94A3B8',font:{size:12},callback:v=>fmt(v)}}
+      }
+    }
+  });
+
+  window._auditData = {total,years,currentRate:currentRate*100,catchupRate:catchupRate*100,reallocPct:reallocPct*100,currentTraj,activatedTraj,gap,blendedRate};
+}
+</script>
+</body>
+</html>
